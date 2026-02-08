@@ -1,0 +1,37 @@
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+contract BaseTimer {
+    address public owner;
+    uint256 public unlockTime;
+    bool public taskCompleted;
+
+    event TimerStarted(uint256 duration, uint256 unlockTime);
+    event ActionTriggered(uint256 time);
+
+    constructor() {
+        owner = msg.sender;
+    }
+
+    // Start a timer for X seconds (e.g., 60 for one minute)
+    function startTimer(uint256 _seconds) public {
+        unlockTime = block.timestamp + _seconds;
+        taskCompleted = false;
+        emit TimerStarted(_seconds, unlockTime);
+    }
+
+    // This function only works after the "Timer" hits zero
+    function triggerAfterTimer() public {
+        require(block.timestamp >= unlockTime, "Timer is still running!");
+        require(!taskCompleted, "Action already taken.");
+
+        taskCompleted = true;
+        emit ActionTriggered(block.timestamp);
+    }
+
+    // Helper to see how many seconds are left
+    function getTimeLeft() public view returns (uint256) {
+        if (block.timestamp >= unlockTime) return 0;
+        return unlockTime - block.timestamp;
+    }
+}
